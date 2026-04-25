@@ -3,333 +3,500 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#c8d8e8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="white" />
-  <meta name="apple-mobile-web-app-title" content="CIE" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DNE" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icons/icon.svg" />
-  <title>CIE</title>
+  <title>DNE</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100dvh;
-      background: #e8e8e8;
+      background: #b0c4d8;
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: 'Segoe UI', Arial, sans-serif;
+      overflow: hidden;
     }
 
-    /* Force landscape feel — card is always horizontal */
-    .card {
-      width: min(92vw, 640px);
-      aspect-ratio: 1.586; /* standard ID card ratio */
-      background: #fff;
-      border-radius: 14px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-      overflow: hidden;
+    /* ══════════════════════════════
+       SHARED
+    ══════════════════════════════ */
+    .view { display: none; width: 100%; justify-content: center; align-items: center; }
+    .view.active { display: flex; }
+
+    .dne-logo {
       display: flex;
       flex-direction: column;
-      position: relative;
+      line-height: 1;
     }
-
-    /* ── Top green bar ── */
-    .top-bar {
-      background: linear-gradient(90deg, #1a7a3c 0%, #23a455 100%);
-      height: 18%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 4%;
-    }
-
-    .top-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cie-badge {
-      background: #fff;
-      color: #1a7a3c;
+    .dne-logo .dne-text {
       font-weight: 900;
-      font-size: clamp(10px, 2.2vw, 18px);
-      padding: 2px 8px;
-      border-radius: 4px;
-      letter-spacing: 0.05em;
+      color: #1a3a8f;
+      letter-spacing: -1px;
+    }
+    .dne-logo .dne-sub {
+      color: #1a3a8f;
+      font-weight: 500;
+      line-height: 1.15;
     }
 
-    .card-title {
-      color: #fff;
-      font-size: clamp(7px, 1.4vw, 12px);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      opacity: 0.92;
-    }
-
-    .year-badge {
-      color: #fff;
-      font-size: clamp(9px, 1.8vw, 15px);
-      font-weight: 700;
-      opacity: 0.85;
-    }
-
-    /* ── Body ── */
-    .body {
-      flex: 1;
+    .partner-logos {
       display: flex;
-      padding: 3% 4%;
-      gap: 4%;
+      align-items: center;
+      gap: 6px;
+    }
+    .globe-icon {
+      width: 1em; height: 1em;
+      background: linear-gradient(135deg, #1565c0, #42a5f5);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .aipg-badge {
+      background: #1a3a8f;
+      color: #fff;
+      font-weight: 800;
+      border-radius: 4px;
+      padding: 1px 4px;
+      display: flex;
+      align-items: center;
+    }
+    .aipg-badge .ai { color: #fff; }
+    .aipg-badge .plus { color: #f9a825; }
+    .aipg-badge .pg { color: #fff; }
+
+    /* ══════════════════════════════
+       FRONT VIEW — landscape card
+    ══════════════════════════════ */
+    #view-front {
+      padding: 12px;
     }
 
-    /* ── Photo column ── */
-    .photo-col {
+    .card-front {
+      width: min(96vw, 600px);
+      aspect-ratio: 1.586;
+      background: #cdd9e8;
+      border-radius: 16px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+      position: relative;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 5%;
-      flex: 0 0 22%;
     }
 
-    .photo {
-      width: 100%;
-      aspect-ratio: 3/4;
-      background: #dce8f5;
-      border: 2px solid #1a7a3c;
-      border-radius: 6px;
+    /* wavy decoration right side */
+    .card-front::after {
+      content: '';
+      position: absolute;
+      right: -4%;
+      top: 0; bottom: 0;
+      width: 38%;
+      background: #5b83b8;
+      border-radius: 60% 0 0 60%;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .front-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 4% 5% 2%;
+      position: relative; z-index: 1;
+    }
+
+    .front-header .dne-text { font-size: clamp(18px, 5.5vw, 38px); }
+    .front-header .dne-sub  { font-size: clamp(5px, 1.1vw, 8px); }
+    .front-header .partner-logos { font-size: clamp(16px, 4vw, 28px); }
+    .front-header .aipg-badge { font-size: clamp(8px, 2vw, 14px); padding: 1px 5px; }
+
+    .front-body {
+      flex: 1;
+      display: flex;
+      padding: 0 5% 3%;
+      gap: 4%;
+      position: relative; z-index: 1;
+    }
+
+    /* Photo */
+    .front-photo {
+      flex: 0 0 28%;
+      background: #fff;
+      border-radius: 8px;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
+    .front-photo svg { width: 40%; height: 40%; opacity: 0.3; }
+    .front-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
 
-    .photo svg { opacity: 0.4; width: 40%; height: 40%; }
-
-    .photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
-
-    .flag {
-      font-size: clamp(14px, 3vw, 24px);
-    }
-
-    /* ── Info column ── */
-    .info-col {
+    /* Info */
+    .front-info {
       flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
       gap: 4%;
     }
 
-    .fields { display: flex; flex-direction: column; gap: 6%; flex: 1; }
-
-    .field label {
-      font-size: clamp(5px, 1vw, 8px);
-      color: #1a7a3c;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    .front-name {
+      font-size: clamp(9px, 2.2vw, 16px);
       font-weight: 700;
-      display: block;
-      margin-bottom: 1px;
-    }
-
-    .field p {
-      font-size: clamp(7px, 1.4vw, 12px);
-      color: #111;
-      font-weight: 600;
+      color: #0d1f5c;
       line-height: 1.2;
-      border-bottom: 1px solid #d0e8d8;
-      padding-bottom: 2px;
     }
 
-    .field p.large {
-      font-size: clamp(9px, 1.8vw, 15px);
-      font-weight: 700;
-      color: #0a3d1f;
+    .front-field {
+      font-size: clamp(6px, 1.3vw, 10px);
+      color: #1a3a8f;
+      line-height: 1.4;
     }
 
-    .row-fields {
-      display: flex;
-      gap: 6%;
+    .front-field span {
+      display: block;
+      color: #0d1f5c;
+      font-weight: 600;
     }
 
-    .row-fields .field { flex: 1; }
-
-    /* ── QR column ── */
-    .qr-col {
-      flex: 0 0 16%;
+    /* QR area */
+    .front-qr-area {
+      flex: 0 0 22%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
+      justify-content: flex-end;
+      gap: 4px;
+      padding-bottom: 2%;
     }
 
-    .qr-box {
+    .front-qr-box {
       background: #fff;
-      border: 1.5px solid #ccc;
-      border-radius: 4px;
+      border-radius: 6px;
       padding: 4px;
-      width: 100%;
+      width: 82%;
       aspect-ratio: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
     }
+    .front-qr-box:active { transform: scale(0.95); }
+    #qr-front canvas { width: 100% !important; height: 100% !important; }
 
-    #qr canvas { width: 100% !important; height: 100% !important; }
-
-    .qr-label {
+    .qr-hint {
       font-size: clamp(5px, 0.9vw, 7px);
-      color: #888;
+      color: #1a3a8f;
+      font-weight: 600;
+      opacity: 0.7;
       text-align: center;
     }
 
-    /* ── Bottom blue bar ── */
-    .bottom-bar {
-      height: 10%;
-      background: linear-gradient(90deg, #1565c0 0%, #1976d2 60%, #1565c0 100%);
+    .cod-label {
+      font-size: clamp(4px, 0.8vw, 6px);
+      color: #1a3a8f;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Year watermark */
+    .year-mark {
+      position: absolute;
+      bottom: 3%;
+      right: 4%;
+      font-size: clamp(28px, 8vw, 58px);
+      font-weight: 900;
+      color: #1a3a8f;
+      opacity: 0.18;
+      letter-spacing: -2px;
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+
+    /* ══════════════════════════════
+       QR VIEW — portrait
+    ══════════════════════════════ */
+    #view-qr {
+      padding: 12px;
+    }
+
+    .card-qr {
+      width: min(92vw, 360px);
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .qr-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 4%;
+      padding: 5% 6% 3%;
+      border-bottom: 1px solid #eee;
     }
 
-    .bottom-bar span {
-      color: #fff;
-      font-size: clamp(5px, 1vw, 8px);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      opacity: 0.9;
-    }
+    .qr-header .dne-text { font-size: clamp(22px, 7vw, 34px); }
+    .qr-header .dne-sub  { font-size: clamp(6px, 1.8vw, 9px); }
+    .qr-header .partner-logos { font-size: clamp(20px, 6vw, 28px); }
+    .qr-header .aipg-badge { font-size: clamp(9px, 2.5vw, 13px); }
 
-    .mec-logo {
+    .unlock-banner {
+      margin: 4% 5% 2%;
+      background: #fff8e1;
+      border: 1px solid #ffe082;
+      border-radius: 10px;
+      padding: 3% 4%;
       display: flex;
       align-items: center;
+      gap: 10px;
+    }
+
+    .unlock-banner .icon {
+      font-size: clamp(18px, 5vw, 26px);
+      flex-shrink: 0;
+    }
+
+    .unlock-banner p {
+      font-size: clamp(9px, 2.5vw, 13px);
+      color: #5d4037;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .unlock-banner .lock {
+      margin-left: auto;
+      font-size: clamp(18px, 5vw, 24px);
+      flex-shrink: 0;
+    }
+
+    /* Photo + QR row */
+    .qr-media {
+      display: flex;
+      gap: 4%;
+      padding: 2% 5% 3%;
+      align-items: stretch;
+    }
+
+    .qr-photo {
+      flex: 1;
+      aspect-ratio: 3/4;
+      background: #e0e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qr-photo svg { width: 35%; height: 35%; opacity: 0.3; }
+    .qr-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+    .qr-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .qr-code-box {
+      background: #fff;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      padding: 6px;
+      width: 90%;
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .qr-code-box:active { opacity: 0.8; }
+    #qr-back canvas { width: 100% !important; height: 100% !important; }
+
+    .qr-number {
+      font-size: clamp(10px, 2.8vw, 14px);
+      color: #555;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    /* Details */
+    .qr-details {
+      padding: 3% 6% 6%;
+      border-top: 1px solid #eee;
+    }
+
+    .qr-name {
+      font-size: clamp(14px, 4vw, 20px);
+      font-weight: 800;
+      color: #0d1f5c;
+      margin-bottom: 4%;
+    }
+
+    .detail-row {
+      display: flex;
+      font-size: clamp(9px, 2.4vw, 12px);
+      margin-bottom: 2%;
       gap: 4px;
     }
 
-    .mec-logo span { opacity: 1; font-weight: 900; font-size: clamp(6px, 1.1vw, 9px); }
-
-    /* ── Watermark ── */
-    .watermark {
-      position: absolute;
-      bottom: 12%;
-      right: 3%;
-      font-size: clamp(30px, 7vw, 60px);
-      font-weight: 900;
-      color: rgba(26,122,60,0.06);
-      pointer-events: none;
-      user-select: none;
-      letter-spacing: -2px;
+    .detail-row .dlabel {
+      color: #888;
+      font-weight: 500;
+      white-space: nowrap;
     }
+
+    .detail-row .dvalue {
+      color: #1a1a1a;
+      font-weight: 600;
+    }
+
+    .back-btn {
+      display: block;
+      margin: 4% auto 0;
+      background: none;
+      border: 1.5px solid #1a3a8f;
+      color: #1a3a8f;
+      border-radius: 8px;
+      padding: 6px 20px;
+      font-size: clamp(9px, 2.5vw, 12px);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .back-btn:active { background: #e8eef8; }
   </style>
 </head>
 <body>
 
-<div class="card">
+  <!-- ══ FRONT VIEW ══ -->
+  <div id="view-front" class="view active">
+    <div class="card-front">
 
-  <!-- Top green bar -->
-  <div class="top-bar">
-    <div class="top-bar-left">
-      <span class="cie-badge">cie</span>
-      <span class="card-title">Carteira de Identificação do Estudante</span>
-    </div>
-    <span class="year-badge">2025</span>
-  </div>
-
-  <!-- Body -->
-  <div class="body">
-
-    <!-- Photo -->
-    <div class="photo-col">
-      <div class="photo" id="photo-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#1a7a3c" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-        </svg>
-        <img id="photo-img" />
-      </div>
-      <span class="flag">🇧🇷</span>
-    </div>
-
-    <!-- Info -->
-    <div class="info-col">
-      <div class="fields">
-        <div class="field">
-          <label>Nome</label>
-          <p class="large">Maria Gabriela Silva Brasil</p>
+      <div class="front-header">
+        <div class="dne-logo">
+          <span class="dne-text">dne</span>
+          <span class="dne-sub">Documento<br>Nacional<br>de Estudante</span>
         </div>
-        <div class="row-fields">
-          <div class="field">
-            <label>CPF</label>
-            <p>000.000.000-00</p>
-          </div>
-          <div class="field">
-            <label>Data de Nascimento</label>
-            <p>01/01/2000</p>
-          </div>
-        </div>
-        <div class="field">
-          <label>Instituição de Ensino</label>
-          <p>Universidade Federal do Brasil</p>
-        </div>
-        <div class="row-fields">
-          <div class="field">
-            <label>Curso</label>
-            <p>Ciência da Computação</p>
-          </div>
-          <div class="field">
-            <label>Validade</label>
-            <p>31/12/2025</p>
+        <div class="partner-logos">
+          <div class="globe-icon">🌐</div>
+          <div class="aipg-badge">
+            <span class="ai">AI</span><span class="plus">+</span><span class="pg">PG</span>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- QR -->
-    <div class="qr-col">
-      <div class="qr-box">
-        <div id="qr"></div>
+      <div class="front-body">
+        <div class="front-photo" id="front-photo-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1a3a8f" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <img id="front-photo-img" />
+        </div>
+
+        <div class="front-info">
+          <div class="front-name">Vitória Batista de Castro</div>
+          <div class="front-field">CPF/CIN: <span>999.999.999-99</span></div>
+          <div class="front-field">Data nasc.: <span>01/11/2003</span></div>
+          <div class="front-field">Tecnologia da Informação</div>
+          <div class="front-field"><span>Universidade do Estado de São Paulo</span></div>
+        </div>
+
+        <div class="front-qr-area">
+          <div class="front-qr-box" id="qr-front-btn" title="Toque para ver detalhes">
+            <div id="qr-front"></div>
+          </div>
+          <div class="cod-label">Cod. uso / CIE</div>
+          <div class="qr-hint">78G-AM4F6</div>
+        </div>
       </div>
-      <span class="qr-label">Verificar autenticidade</span>
-    </div>
 
+      <div class="year-mark">2026</div>
+    </div>
   </div>
 
-  <!-- Bottom blue bar -->
-  <div class="bottom-bar">
-    <div class="mec-logo">
-      <span>MEC</span>
+  <!-- ══ QR DETAIL VIEW ══ -->
+  <div id="view-qr" class="view">
+    <div class="card-qr">
+
+      <div class="qr-header">
+        <div class="dne-logo">
+          <span class="dne-text">dne</span>
+          <span class="dne-sub">Documento<br>Nacional<br>de Estudante</span>
+        </div>
+        <div class="partner-logos">
+          <div class="globe-icon">🌐</div>
+          <div class="aipg-badge">
+            <span class="ai">AI</span><span class="plus">+</span><span class="pg">PG</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="unlock-banner">
+        <span class="icon">🎉</span>
+        <p>Uhul! Chegou!<br>Desbloqueou seu DNE físico e aproveite.</p>
+        <span class="lock">🔓</span>
+      </div>
+
+      <div class="qr-media">
+        <div class="qr-photo" id="qr-photo-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1a3a8f" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <img id="qr-photo-img" />
+        </div>
+        <div class="qr-right">
+          <div class="qr-code-box" id="qr-back-btn">
+            <div id="qr-back"></div>
+          </div>
+          <div class="qr-number">098765432</div>
+        </div>
+      </div>
+
+      <div class="qr-details">
+        <div class="qr-name">Vitória Batista De Castro</div>
+        <div class="detail-row"><span class="dlabel">Ins. Ensino:&nbsp;</span><span class="dvalue">USP</span></div>
+        <div class="detail-row"><span class="dlabel">Curso:&nbsp;</span><span class="dvalue">Tecnologia da informação</span></div>
+        <div class="detail-row"><span class="dlabel">Nível de ensino:&nbsp;</span><span class="dvalue">Graduação</span></div>
+        <div class="detail-row"><span class="dlabel">RG:&nbsp;</span><span class="dvalue">33.333.333-33</span></div>
+        <div class="detail-row"><span class="dlabel">Data de Nasc.:&nbsp;</span><span class="dvalue">01/11/2003</span></div>
+        <div class="detail-row"><span class="dlabel">Validade:&nbsp;</span><span class="dvalue">Mar/2027</span></div>
+        <button class="back-btn" id="back-btn">← Voltar</button>
+      </div>
+
     </div>
-    <span>Ministério da Educação</span>
-    <span>gov.br/mec</span>
   </div>
 
-  <div class="watermark">CIE</div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 
-</div>
+    const QR_DATA = 'DNE:999.999.999-99:Vitória Batista de Castro';
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js');
-  }
+    new QRCode(document.getElementById('qr-front'), {
+      text: QR_DATA, width: 200, height: 200,
+      colorDark: '#0d1f5c', colorLight: '#ffffff',
+    });
 
-  new QRCode(document.getElementById('qr'), {
-    text: 'ESTUDANTE:000.000.000-00:Maria Gabriela Silva Brasil',
-    width: 200,
-    height: 200,
-    colorDark: '#000',
-    colorLight: '#fff',
-  });
-</script>
+    new QRCode(document.getElementById('qr-back'), {
+      text: QR_DATA, width: 300, height: 300,
+      colorDark: '#000', colorLight: '#ffffff',
+    });
+
+    function showView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    document.getElementById('qr-front-btn').addEventListener('click', () => showView('view-qr'));
+    document.getElementById('qr-back-btn').addEventListener('click', () => showView('view-front'));
+    document.getElementById('back-btn').addEventListener('click', () => showView('view-front'));
+  </script>
 </body>
 </html>
