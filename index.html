@@ -1,482 +1,335 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#6366f1" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="StudentID" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="white" />
+  <meta name="apple-mobile-web-app-title" content="CIE" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icons/icon.svg" />
-  <title>Student Card</title>
+  <title>CIE</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100dvh;
-      background: #0f172a;
+      background: #e8e8e8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    /* Force landscape feel — card is always horizontal */
+    .card {
+      width: min(92vw, 640px);
+      aspect-ratio: 1.586; /* standard ID card ratio */
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ── Top green bar ── */
+    .top-bar {
+      background: linear-gradient(90deg, #1a7a3c 0%, #23a455 100%);
+      height: 18%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4%;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cie-badge {
+      background: #fff;
+      color: #1a7a3c;
+      font-weight: 900;
+      font-size: clamp(10px, 2.2vw, 18px);
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .card-title {
+      color: #fff;
+      font-size: clamp(7px, 1.4vw, 12px);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.92;
+    }
+
+    .year-badge {
+      color: #fff;
+      font-size: clamp(9px, 1.8vw, 15px);
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* ── Body ── */
+    .body {
+      flex: 1;
+      display: flex;
+      padding: 3% 4%;
+      gap: 4%;
+    }
+
+    /* ── Photo column ── */
+    .photo-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5%;
+      flex: 0 0 22%;
+    }
+
+    .photo {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: #dce8f5;
+      border: 2px solid #1a7a3c;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo svg { opacity: 0.4; width: 40%; height: 40%; }
+
+    .photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .flag {
+      font-size: clamp(14px, 3vw, 24px);
+    }
+
+    /* ── Info column ── */
+    .info-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4%;
+    }
+
+    .fields { display: flex; flex-direction: column; gap: 6%; flex: 1; }
+
+    .field label {
+      font-size: clamp(5px, 1vw, 8px);
+      color: #1a7a3c;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      display: block;
+      margin-bottom: 1px;
+    }
+
+    .field p {
+      font-size: clamp(7px, 1.4vw, 12px);
+      color: #111;
+      font-weight: 600;
+      line-height: 1.2;
+      border-bottom: 1px solid #d0e8d8;
+      padding-bottom: 2px;
+    }
+
+    .field p.large {
+      font-size: clamp(9px, 1.8vw, 15px);
+      font-weight: 700;
+      color: #0a3d1f;
+    }
+
+    .row-fields {
+      display: flex;
+      gap: 6%;
+    }
+
+    .row-fields .field { flex: 1; }
+
+    /* ── QR column ── */
+    .qr-col {
+      flex: 0 0 16%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      padding: 24px 16px;
-      gap: 20px;
+      gap: 6px;
     }
 
-    /* ── Card ── */
-    .card {
+    .qr-box {
+      background: #fff;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      padding: 4px;
       width: 100%;
-      max-width: 380px;
-      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 25px 50px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: '';
-      position: absolute;
-      top: -60px; right: -60px;
-      width: 200px; height: 200px;
-      background: radial-gradient(circle, rgba(99,102,241,0.3) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .card::after {
-      content: '';
-      position: absolute;
-      bottom: -40px; left: -40px;
-      width: 160px; height: 160px;
-      background: radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    /* ── Header ── */
-    .card-header {
+      aspect-ratio: 1;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 20px;
-      position: relative; z-index: 1;
+      justify-content: center;
     }
 
-    .university {
-      display: flex;
-      flex-direction: column;
-    }
+    #qr canvas { width: 100% !important; height: 100% !important; }
 
-    .university-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: #e0e7ff;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .card-type {
-      font-size: 11px;
-      color: #a5b4fc;
-      margin-top: 2px;
-    }
-
-    .logo {
-      width: 44px; height: 44px;
-      background: linear-gradient(135deg, #6366f1, #8b5cf6);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
-      box-shadow: 0 4px 12px rgba(99,102,241,0.4);
-    }
-
-    /* ── Photo + Info ── */
-    .card-body {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 20px;
-      position: relative; z-index: 1;
-    }
-
-    .photo-wrap {
-      flex-shrink: 0;
-    }
-
-    .photo {
-      width: 80px; height: 96px;
-      border-radius: 10px;
-      background: #1e40af;
-      border: 2px solid rgba(99,102,241,0.5);
-      object-fit: cover;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .photo svg { opacity: 0.5; }
-
-    .photo input[type="file"] {
-      position: absolute; inset: 0;
-      opacity: 0; cursor: pointer;
-      width: 100%; height: 100%;
-    }
-
-    .photo img {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%;
-      object-fit: cover;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .photo-hint {
-      font-size: 9px;
-      color: #818cf8;
+    .qr-label {
+      font-size: clamp(5px, 0.9vw, 7px);
+      color: #888;
       text-align: center;
-      margin-top: 4px;
     }
 
-    .info { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-
-    .field label {
-      font-size: 10px;
-      color: #818cf8;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    .field p, .field input {
-      font-size: 14px;
-      color: #e0e7ff;
-      font-weight: 600;
-      background: none;
-      border: none;
-      outline: none;
-      width: 100%;
-      padding: 0;
-      font-family: inherit;
-    }
-
-    .field input::placeholder { color: rgba(165,180,252,0.4); font-weight: 400; }
-
-    /* ── Divider ── */
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(99,102,241,0.4), transparent);
-      margin-bottom: 16px;
-      position: relative; z-index: 1;
-    }
-
-    /* ── Bottom row ── */
-    .card-footer {
+    /* ── Bottom blue bar ── */
+    .bottom-bar {
+      height: 10%;
+      background: linear-gradient(90deg, #1565c0 0%, #1976d2 60%, #1565c0 100%);
       display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      position: relative; z-index: 1;
-    }
-
-    .footer-fields { display: flex; flex-direction: column; gap: 10px; }
-
-    /* ── QR code ── */
-    .qr-wrap {
-      background: white;
-      border-radius: 8px;
-      padding: 6px;
-      width: 72px; height: 72px;
-      display: flex; align-items: center; justify-content: center;
-    }
-
-    #qr canvas, #qr img { border-radius: 4px; }
-
-    /* ── Chip ── */
-    .chip {
-      display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: rgba(99,102,241,0.25);
-      border: 1px solid rgba(99,102,241,0.4);
-      border-radius: 20px;
-      padding: 4px 10px;
-      font-size: 10px;
-      color: #a5b4fc;
+      justify-content: space-between;
+      padding: 0 4%;
+    }
+
+    .bottom-bar span {
+      color: #fff;
+      font-size: clamp(5px, 1vw, 8px);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-top: 6px;
+      opacity: 0.9;
     }
 
-    .chip::before {
-      content: '';
-      width: 6px; height: 6px;
-      background: #4ade80;
-      border-radius: 50%;
-      box-shadow: 0 0 6px #4ade80;
-    }
-
-    /* ── Edit form ── */
-    .edit-panel {
-      width: 100%;
-      max-width: 380px;
-      background: #1e293b;
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-    }
-
-    .edit-panel h2 {
-      font-size: 13px;
-      color: #94a3b8;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 14px;
-    }
-
-    .form-row {
+    .mec-logo {
       display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
+      align-items: center;
       gap: 4px;
     }
 
-    .form-field label {
-      font-size: 11px;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
+    .mec-logo span { opacity: 1; font-weight: 900; font-size: clamp(6px, 1.1vw, 9px); }
+
+    /* ── Watermark ── */
+    .watermark {
+      position: absolute;
+      bottom: 12%;
+      right: 3%;
+      font-size: clamp(30px, 7vw, 60px);
+      font-weight: 900;
+      color: rgba(26,122,60,0.06);
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -2px;
     }
-
-    .form-field input {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 10px 12px;
-      color: #e2e8f0;
-      font-size: 14px;
-      font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .form-field input:focus { border-color: #6366f1; }
-
-    /* ── Install banner ── */
-    #install-banner {
-      display: none;
-      width: 100%;
-      max-width: 380px;
-      background: linear-gradient(135deg, #1e3a5f, #1e1b4b);
-      border: 1px solid rgba(99,102,241,0.3);
-      border-radius: 12px;
-      padding: 14px 16px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    #install-banner p {
-      font-size: 13px;
-      color: #cbd5e1;
-      flex: 1;
-    }
-
-    #install-banner strong { color: #a5b4fc; }
-
-    #install-btn {
-      background: #6366f1;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    #install-btn:active { background: #4f46e5; }
   </style>
 </head>
 <body>
 
-  <!-- ── Card ── -->
-  <div class="card">
-    <div class="card-header">
-      <div class="university">
-        <span class="university-name" id="display-university">State University</span>
-        <span class="card-type">Student Identification Card</span>
+<div class="card">
+
+  <!-- Top green bar -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <span class="cie-badge">cie</span>
+      <span class="card-title">Carteira de Identificação do Estudante</span>
+    </div>
+    <span class="year-badge">2025</span>
+  </div>
+
+  <!-- Body -->
+  <div class="body">
+
+    <!-- Photo -->
+    <div class="photo-col">
+      <div class="photo" id="photo-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a7a3c" stroke-width="1.5">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <img id="photo-img" />
       </div>
-      <div class="logo">🎓</div>
+      <span class="flag">🇧🇷</span>
     </div>
 
-    <div class="card-body">
-      <div class="photo-wrap">
-        <div class="photo" id="photo-box">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5">
-            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-          </svg>
-          <input type="file" accept="image/*" id="photo-input" />
-          <img id="photo-img" />
-        </div>
-        <p class="photo-hint">tap to add photo</p>
-      </div>
-
-      <div class="info">
+    <!-- Info -->
+    <div class="info-col">
+      <div class="fields">
         <div class="field">
-          <label>Full Name</label>
-          <p id="display-name">Your Name</p>
+          <label>Nome</label>
+          <p class="large">Maria Gabriela Silva Brasil</p>
         </div>
-        <div class="field">
-          <label>Student ID</label>
-          <p id="display-id">2024000000</p>
+        <div class="row-fields">
+          <div class="field">
+            <label>CPF</label>
+            <p>000.000.000-00</p>
+          </div>
+          <div class="field">
+            <label>Data de Nascimento</label>
+            <p>01/01/2000</p>
+          </div>
         </div>
         <div class="field">
-          <label>Program</label>
-          <p id="display-course">Computer Science</p>
+          <label>Instituição de Ensino</label>
+          <p>Universidade Federal do Brasil</p>
+        </div>
+        <div class="row-fields">
+          <div class="field">
+            <label>Curso</label>
+            <p>Ciência da Computação</p>
+          </div>
+          <div class="field">
+            <label>Validade</label>
+            <p>31/12/2025</p>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="divider"></div>
-
-    <div class="card-footer">
-      <div class="footer-fields">
-        <div class="field">
-          <label>Valid Until</label>
-          <p id="display-valid">Dec 2025</p>
-        </div>
-        <div class="chip" id="display-status">Active</div>
-      </div>
-      <div class="qr-wrap">
+    <!-- QR -->
+    <div class="qr-col">
+      <div class="qr-box">
         <div id="qr"></div>
       </div>
+      <span class="qr-label">Verificar autenticidade</span>
     </div>
+
   </div>
 
-  <!-- ── Edit Form ── -->
-  <div class="edit-panel">
-    <h2>Edit Card</h2>
-    <div class="form-row">
-      <div class="form-field">
-        <label>University</label>
-        <input type="text" id="input-university" placeholder="State University" maxlength="40" />
-      </div>
-      <div class="form-field">
-        <label>Full Name</label>
-        <input type="text" id="input-name" placeholder="Your Name" maxlength="40" />
-      </div>
-      <div class="form-field">
-        <label>Student ID</label>
-        <input type="text" id="input-id" placeholder="2024000000" maxlength="20" />
-      </div>
-      <div class="form-field">
-        <label>Program / Course</label>
-        <input type="text" id="input-course" placeholder="Computer Science" maxlength="40" />
-      </div>
-      <div class="form-field">
-        <label>Valid Until</label>
-        <input type="text" id="input-valid" placeholder="Dec 2025" maxlength="20" />
-      </div>
+  <!-- Bottom blue bar -->
+  <div class="bottom-bar">
+    <div class="mec-logo">
+      <span>MEC</span>
     </div>
+    <span>Ministério da Educação</span>
+    <span>gov.br/mec</span>
   </div>
 
-  <!-- ── Install Banner ── -->
-  <div id="install-banner">
-    <p><strong>Add to Home Screen</strong> to use as an app</p>
-    <button id="install-btn">Install</button>
-  </div>
+  <div class="watermark">CIE</div>
 
-  <!-- QR code library (no npm needed) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script>
-    // ── Service Worker ──
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js');
-    }
+</div>
 
-    // ── QR Code ──
-    const qrData = () => {
-      const id = document.getElementById('input-id').value || '2024000000';
-      const name = document.getElementById('input-name').value || 'Your Name';
-      return `STUDENT:${id}:${name}`;
-    };
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
 
-    let qr = new QRCode(document.getElementById('qr'), {
-      text: qrData(),
-      width: 60,
-      height: 60,
-      colorDark: '#1e1b4b',
-      colorLight: '#ffffff',
-    });
-
-    function refreshQR() {
-      document.getElementById('qr').innerHTML = '';
-      qr = new QRCode(document.getElementById('qr'), {
-        text: qrData(),
-        width: 60,
-        height: 60,
-        colorDark: '#1e1b4b',
-        colorLight: '#ffffff',
-      });
-    }
-
-    // ── Live update card from inputs ──
-    function bindInput(inputId, displayId, fallback) {
-      const input = document.getElementById(inputId);
-      const display = document.getElementById(displayId);
-      input.addEventListener('input', () => {
-        display.textContent = input.value || fallback;
-        if (inputId === 'input-id' || inputId === 'input-name') refreshQR();
-      });
-    }
-
-    bindInput('input-university', 'display-university', 'State University');
-    bindInput('input-name',       'display-name',       'Your Name');
-    bindInput('input-id',         'display-id',         '2024000000');
-    bindInput('input-course',     'display-course',     'Computer Science');
-    bindInput('input-valid',      'display-valid',      'Dec 2025');
-
-    // ── Photo upload ──
-    document.getElementById('photo-input').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = document.getElementById('photo-img');
-        img.src = ev.target.result;
-        img.style.display = 'block';
-        document.querySelector('#photo-box svg').style.display = 'none';
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // ── Install prompt (Android Chrome) ──
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('install-banner').style.display = 'flex';
-    });
-
-    document.getElementById('install-btn').addEventListener('click', () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(() => {
-          deferredPrompt = null;
-          document.getElementById('install-banner').style.display = 'none';
-        });
-      }
-    });
-  </script>
+  new QRCode(document.getElementById('qr'), {
+    text: 'ESTUDANTE:000.000.000-00:Maria Gabriela Silva Brasil',
+    width: 200,
+    height: 200,
+    colorDark: '#000',
+    colorLight: '#fff',
+  });
+</script>
 </body>
 </html>
