@@ -3,473 +3,574 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#c8d8e8" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="DNE" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/icons/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <title>DNE</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100dvh;
-      background: #b0c4d8;
+      background: #e0e5eb;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      overflow: hidden;
-    }
-
-    /* ══════════════════════════════
-       SHARED
-    ══════════════════════════════ */
-    .view { display: none; width: 100%; justify-content: center; align-items: center; }
-    .view.active { display: flex; }
-
-    .dne-logo {
-      display: flex;
-      flex-direction: column;
-      line-height: 1;
-    }
-    .dne-logo .dne-text {
-      font-weight: 900;
-      color: #1a3a8f;
-      letter-spacing: -1px;
-    }
-    .dne-logo .dne-sub {
-      color: #1a3a8f;
-      font-weight: 500;
-      line-height: 1.15;
-    }
-
-    .partner-logos {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .globe-icon {
-      width: 1em; height: 1em;
-      background: linear-gradient(135deg, #1565c0, #42a5f5);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .aipg-badge {
-      background: #1a3a8f;
-      color: #fff;
-      font-weight: 800;
-      border-radius: 4px;
-      padding: 1px 4px;
-      display: flex;
-      align-items: center;
-    }
-    .aipg-badge .ai { color: #fff; }
-    .aipg-badge .plus { color: #f9a825; }
-    .aipg-badge .pg { color: #fff; }
-
-    /* ══════════════════════════════
-       FRONT VIEW — landscape card
-    ══════════════════════════════ */
-    #view-front {
+      font-family: 'Nunito', 'Segoe UI', sans-serif;
       padding: 12px;
     }
 
-    .card-front {
-      width: min(96vw, 600px);
-      aspect-ratio: 1.586;
-      background: #cdd9e8;
+    .view { display: none; width: 100%; justify-content: center; align-items: center; }
+    .view.active { display: flex; }
+
+    /* ══════════════════════════════════════════
+       SHARED LOGOS
+    ══════════════════════════════════════════ */
+    .dne-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dne-text {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 900;
+      color: #1565c0;
+      line-height: 1;
+      letter-spacing: -1px;
+    }
+    .dne-subtitle {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      color: #1565c0;
+      line-height: 1.25;
+    }
+
+    /* UNE logo — circle with Brazil map + UNE text */
+    .une-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .une-logo svg { display: block; }
+
+    /* ══════════════════════════════════════════
+       PORTRAIT VIEW  (QR detail)
+    ══════════════════════════════════════════ */
+    #view-portrait {
+      flex-direction: column;
+    }
+
+    .card-portrait {
+      width: min(96vw, 400px);
+      background: #fff;
       border-radius: 16px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
       overflow: hidden;
       position: relative;
       display: flex;
       flex-direction: column;
     }
 
-    /* wavy decoration right side */
-    .card-front::after {
-      content: '';
-      position: absolute;
-      right: -4%;
-      top: 0; bottom: 0;
-      width: 38%;
-      background: #5b83b8;
-      border-radius: 60% 0 0 60%;
-      opacity: 0.35;
-      pointer-events: none;
-    }
-
-    .front-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: 4% 5% 2%;
-      position: relative; z-index: 1;
-    }
-
-    .front-header .dne-text { font-size: clamp(18px, 5.5vw, 38px); }
-    .front-header .dne-sub  { font-size: clamp(5px, 1.1vw, 8px); }
-    .front-header .partner-logos { font-size: clamp(16px, 4vw, 28px); }
-    .front-header .aipg-badge { font-size: clamp(8px, 2vw, 14px); padding: 1px 5px; }
-
-    .front-body {
-      flex: 1;
-      display: flex;
-      padding: 0 5% 3%;
-      gap: 4%;
-      position: relative; z-index: 1;
-    }
-
-    /* Photo */
-    .front-photo {
-      flex: 0 0 28%;
+    /* metadata strip top */
+    .meta-strip {
       background: #fff;
-      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 8px;
+      color: #aaa;
+      white-space: nowrap;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .front-photo svg { width: 40%; height: 40%; opacity: 0.3; }
-    .front-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
-
-    /* Info */
-    .front-info {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 4%;
-    }
-
-    .front-name {
-      font-size: clamp(9px, 2.2vw, 16px);
-      font-weight: 700;
-      color: #0d1f5c;
-      line-height: 1.2;
-    }
-
-    .front-field {
-      font-size: clamp(6px, 1.3vw, 10px);
-      color: #1a3a8f;
       line-height: 1.4;
+      border-bottom: 1px solid #f0f0f0;
     }
 
-    .front-field span {
-      display: block;
-      color: #0d1f5c;
-      font-weight: 600;
-    }
-
-    /* QR area */
-    .front-qr-area {
-      flex: 0 0 22%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      padding-bottom: 2%;
-    }
-
-    .front-qr-box {
-      background: #fff;
-      border-radius: 6px;
-      padding: 4px;
-      width: 82%;
-      aspect-ratio: 1;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: transform 0.15s;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    }
-    .front-qr-box:active { transform: scale(0.95); }
-    #qr-front canvas { width: 100% !important; height: 100% !important; }
-
-    .qr-hint {
-      font-size: clamp(5px, 0.9vw, 7px);
-      color: #1a3a8f;
-      font-weight: 600;
-      opacity: 0.7;
-      text-align: center;
-    }
-
-    .cod-label {
-      font-size: clamp(4px, 0.8vw, 6px);
-      color: #1a3a8f;
-      font-weight: 600;
-      text-align: center;
-    }
-
-    /* Year watermark */
-    .year-mark {
-      position: absolute;
-      bottom: 3%;
-      right: 4%;
-      font-size: clamp(28px, 8vw, 58px);
-      font-weight: 900;
-      color: #1a3a8f;
-      opacity: 0.18;
-      letter-spacing: -2px;
-      pointer-events: none;
-      user-select: none;
-      z-index: 0;
-    }
-
-    /* ══════════════════════════════
-       QR VIEW — portrait
-    ══════════════════════════════ */
-    #view-qr {
-      padding: 12px;
-    }
-
-    .card-qr {
-      width: min(92vw, 360px);
-      background: #fff;
-      border-radius: 20px;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.25);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .qr-header {
+    /* header */
+    .portrait-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5% 6% 3%;
-      border-bottom: 1px solid #eee;
+      padding: 14px 20px 12px;
     }
+    .portrait-header .dne-text  { font-size: 32px; }
+    .portrait-header .dne-subtitle { font-size: 9px; }
+    .portrait-header .une-logo svg { width: 52px; height: 52px; }
 
-    .qr-header .dne-text { font-size: clamp(22px, 7vw, 34px); }
-    .qr-header .dne-sub  { font-size: clamp(6px, 1.8vw, 9px); }
-    .qr-header .partner-logos { font-size: clamp(20px, 6vw, 28px); }
-    .qr-header .aipg-badge { font-size: clamp(9px, 2.5vw, 13px); }
-
-    .unlock-banner {
-      margin: 4% 5% 2%;
-      background: #fff8e1;
-      border: 1px solid #ffe082;
-      border-radius: 10px;
-      padding: 3% 4%;
+    /* photo + qr section */
+    .portrait-media {
+      position: relative;
       display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .unlock-banner .icon {
-      font-size: clamp(18px, 5vw, 26px);
-      flex-shrink: 0;
-    }
-
-    .unlock-banner p {
-      font-size: clamp(9px, 2.5vw, 13px);
-      color: #5d4037;
-      font-weight: 600;
-      line-height: 1.3;
-    }
-
-    .unlock-banner .lock {
-      margin-left: auto;
-      font-size: clamp(18px, 5vw, 24px);
-      flex-shrink: 0;
-    }
-
-    /* Photo + QR row */
-    .qr-media {
-      display: flex;
-      gap: 4%;
-      padding: 2% 5% 3%;
+      gap: 0;
+      padding: 0 16px 0;
       align-items: stretch;
     }
 
-    .qr-photo {
-      flex: 1;
+    /* purple corner accents */
+    .acc { position: absolute; width: 22px; height: 48px; background: #8a5bb5; border-radius: 4px; }
+    .acc-tl { top: 0;   left: 16px;  transform: rotate(-15deg) translateY(-8px); }
+    .acc-bl { bottom: 0; left: 16px; transform: rotate(-15deg) translateY(8px); }
+    .acc-tr { top: 0;   right: 16px; transform: rotate(15deg) translateY(-8px); }
+    .acc-br { bottom: 0; right: 16px;transform: rotate(15deg) translateY(8px); }
+
+    .portrait-photo {
+      flex: 0 0 48%;
       aspect-ratio: 3/4;
-      background: #e0e8f0;
+      background: #e8e0d8;
       border-radius: 10px;
       overflow: hidden;
+      position: relative;
+      z-index: 1;
       display: flex; align-items: center; justify-content: center;
     }
-    .qr-photo svg { width: 35%; height: 35%; opacity: 0.3; }
-    .qr-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .portrait-photo svg { width: 35%; height: 35%; opacity: 0.3; }
+    .portrait-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
 
-    .qr-right {
+    .portrait-qr-col {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      padding: 16px 0 16px 12px;
+      position: relative; z-index: 1;
     }
 
-    .qr-code-box {
+    .portrait-qr-box {
       background: #fff;
-      border: 1.5px solid #ddd;
-      border-radius: 8px;
-      padding: 6px;
-      width: 90%;
+      width: 100%;
       aspect-ratio: 1;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
+      border-radius: 6px;
     }
-    .qr-code-box:active { opacity: 0.8; }
-    #qr-back canvas { width: 100% !important; height: 100% !important; }
+    .portrait-qr-box:active { opacity: 0.8; }
+    #qr-portrait canvas { width: 100% !important; height: 100% !important; }
 
-    .qr-number {
-      font-size: clamp(10px, 2.8vw, 14px);
+    .cie-label {
+      font-size: 11px;
       color: #555;
-      font-weight: 500;
+      font-weight: 700;
+      text-align: center;
+    }
+    .cie-code {
+      font-size: 13px;
+      color: #222;
+      font-weight: 800;
+      text-align: center;
       letter-spacing: 1px;
     }
 
-    /* Details */
-    .qr-details {
-      padding: 3% 6% 6%;
-      border-top: 1px solid #eee;
+    /* validity stamp */
+    .validity-stamp {
+      position: absolute;
+      right: 20px;
+      bottom: 10px;
+      width: 80px;
+      height: 80px;
+      z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .validity-stamp svg { width: 100%; height: 100%; }
+
+    /* watermark */
+    .watermark-dne {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .watermark-dne span {
+      font-size: 80px;
+      font-weight: 900;
+      color: rgba(21,101,192,0.06);
+      transform: rotate(-35deg);
+      white-space: nowrap;
+      letter-spacing: 4px;
     }
 
-    .qr-name {
-      font-size: clamp(14px, 4vw, 20px);
+    /* details */
+    .portrait-details {
+      padding: 14px 20px 10px;
+      position: relative; z-index: 1;
+    }
+
+    .portrait-name {
+      font-size: 18px;
       font-weight: 800;
-      color: #0d1f5c;
-      margin-bottom: 4%;
+      color: #222;
+      margin-bottom: 10px;
+      line-height: 1.2;
     }
 
     .detail-row {
+      font-size: 12px;
+      margin-bottom: 5px;
+      color: #333;
       display: flex;
-      font-size: clamp(9px, 2.4vw, 12px);
-      margin-bottom: 2%;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .detail-row .lbl { font-weight: 800; color: #222; }
+    .detail-row .val { font-weight: 400; color: #444; }
+
+    .portrait-link {
+      display: block;
+      text-align: center;
+      font-size: 11px;
+      color: #1565c0;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 8px 20px 4px;
     }
 
-    .detail-row .dlabel {
-      color: #888;
-      font-weight: 500;
+    .portrait-copyright {
+      text-align: center;
+      font-size: 9px;
+      color: #999;
+      padding: 2px 20px 6px;
+    }
+
+    .portrait-id {
+      text-align: right;
+      font-size: 9px;
+      color: #aaa;
+      padding: 0 20px 6px;
+    }
+
+    /* bottom wave */
+    .bottom-wave {
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .bottom-wave svg { display: block; width: 100%; }
+
+    /* meta strip bottom */
+    .meta-strip-bottom {
+      background: #fff;
+      padding: 4px 8px;
+      font-size: 8px;
+      color: #aaa;
       white-space: nowrap;
+      overflow: hidden;
+      line-height: 1.4;
+      border-top: 1px solid #f0f0f0;
     }
 
-    .detail-row .dvalue {
-      color: #1a1a1a;
-      font-weight: 600;
-    }
-
+    /* back button */
     .back-btn {
       display: block;
-      margin: 4% auto 0;
+      margin: 8px auto;
       background: none;
-      border: 1.5px solid #1a3a8f;
-      color: #1a3a8f;
+      border: 1.5px solid #1565c0;
+      color: #1565c0;
       border-radius: 8px;
       padding: 6px 20px;
-      font-size: clamp(9px, 2.5vw, 12px);
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
-    .back-btn:active { background: #e8eef8; }
+    .back-btn:active { background: #e8f0fe; }
+
+    /* ══════════════════════════════════════════
+       LANDSCAPE VIEW  (front card)
+    ══════════════════════════════════════════ */
+    #view-landscape {
+      flex-direction: column;
+    }
+
+    .card-landscape {
+      width: min(96vw, 600px);
+      aspect-ratio: 1.586;
+      background: linear-gradient(135deg, #c8d8eb 0%, #d4e2f0 60%, #c0d0e5 100%);
+      border-radius: 18px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.22);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* decorative blob right */
+    .card-landscape::after {
+      content: '';
+      position: absolute;
+      right: -5%;
+      top: 5%;
+      bottom: 5%;
+      width: 42%;
+      background: rgba(255,255,255,0.22);
+      border-radius: 50% 0 0 50%;
+      pointer-events: none;
+    }
+
+    .landscape-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4% 5% 2%;
+      position: relative; z-index: 1;
+    }
+    .landscape-header .dne-text  { font-size: clamp(18px, 5vw, 32px); }
+    .landscape-header .dne-subtitle { font-size: clamp(5px, 1vw, 8px); }
+    .landscape-header .une-logo svg { width: clamp(30px, 6vw, 48px); height: clamp(30px, 6vw, 48px); }
+
+    .landscape-body {
+      flex: 1;
+      display: flex;
+      padding: 0 5% 4%;
+      gap: 3%;
+      position: relative; z-index: 1;
+      align-items: stretch;
+    }
+
+    .landscape-photo {
+      flex: 0 0 26%;
+      background: #d8e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .landscape-photo svg { width: 40%; height: 40%; opacity: 0.35; }
+    .landscape-photo img { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+    .landscape-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(3px, 0.8vw, 8px);
+    }
+
+    .landscape-name {
+      font-size: clamp(9px, 2vw, 15px);
+      font-weight: 800;
+      color: #0d2461;
+      line-height: 1.2;
+    }
+
+    .landscape-field {
+      font-size: clamp(6px, 1.2vw, 10px);
+      color: #1a3a7a;
+      line-height: 1.4;
+    }
+    .landscape-field strong { font-weight: 800; }
+
+    .landscape-qr-col {
+      flex: 0 0 22%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .landscape-qr-box {
+      background: #fff;
+      border-radius: 6px;
+      padding: 5px;
+      width: 85%;
+      aspect-ratio: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.1s;
+    }
+    .landscape-qr-box:active { transform: scale(0.95); }
+    #qr-landscape canvas { width: 100% !important; height: 100% !important; }
+
+    .landscape-cod-label {
+      font-size: clamp(4px, 0.75vw, 6px);
+      color: #1a3a7a;
+      font-weight: 700;
+      text-align: center;
+    }
+    .landscape-cod {
+      font-size: clamp(5px, 0.9vw, 7.5px);
+      color: #0d2461;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    /* 2026 watermark */
+    .year-watermark {
+      position: absolute;
+      bottom: 3%;
+      right: 3%;
+      font-size: clamp(28px, 7.5vw, 54px);
+      font-weight: 900;
+      color: rgba(13,36,97,0.13);
+      pointer-events: none;
+      user-select: none;
+      letter-spacing: -2px;
+      z-index: 0;
+    }
+
+    /* purple accent shapes on landscape */
+    .lnd-acc {
+      position: absolute;
+      width: clamp(8px, 1.8vw, 14px);
+      height: clamp(18px, 4vw, 32px);
+      background: #8a5bb5;
+      border-radius: 3px;
+      opacity: 0.7;
+    }
+    .lnd-acc-1 { bottom: 8%; left: 5%;  transform: rotate(-15deg); }
+    .lnd-acc-2 { bottom: 8%; left: 7%;  transform: rotate(-15deg); opacity: 0.4; }
   </style>
 </head>
 <body>
 
-  <!-- ══ FRONT VIEW ══ -->
-  <div id="view-front" class="view active">
-    <div class="card-front">
+  <!-- ══ LANDSCAPE FRONT VIEW ══ -->
+  <div id="view-landscape" class="view active">
+    <div class="card-landscape">
 
-      <div class="front-header">
+      <div class="landscape-header">
         <div class="dne-logo">
           <span class="dne-text">dne</span>
-          <span class="dne-sub">Documento<br>Nacional<br>de Estudante</span>
+          <span class="dne-subtitle">Documento<br>Nacional<br>do Estudante</span>
         </div>
-        <div class="partner-logos">
-          <div class="globe-icon">🌐</div>
-          <div class="aipg-badge">
-            <span class="ai">AI</span><span class="plus">+</span><span class="pg">PG</span>
-          </div>
+        <!-- UNE Logo -->
+        <div class="une-logo">
+          <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="30" cy="30" r="29" fill="#1565c0"/>
+            <!-- simplified Brazil outline -->
+            <path d="M24,10 L32,9 L38,13 L42,18 L44,24 L42,30 L38,36 L36,42 L30,48 L24,50 L18,46 L14,40 L13,33 L15,26 L18,19 Z" fill="none" stroke="white" stroke-width="1.5" opacity="0.9"/>
+            <!-- Smaller internal detail -->
+            <path d="M22,20 L30,18 L36,22 L38,28 L35,34 L29,38 L23,36 L18,30 L19,24 Z" fill="white" opacity="0.15"/>
+            <text x="30" y="57" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="white" text-anchor="middle" letter-spacing="1">UNE</text>
+          </svg>
         </div>
       </div>
 
-      <div class="front-body">
-        <div class="front-photo" id="front-photo-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#1a3a8f" stroke-width="1.5">
+      <div class="landscape-body">
+        <div class="landscape-photo" id="ls-photo-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#1565c0" stroke-width="1.5">
             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
           </svg>
-          <img id="front-photo-img" />
+          <img id="ls-photo-img" />
         </div>
 
-        <div class="front-info">
-          <div class="front-name">Vitória Batista de Castro</div>
-          <div class="front-field">CPF/CIN: <span>999.999.999-99</span></div>
-          <div class="front-field">Data nasc.: <span>01/11/2003</span></div>
-          <div class="front-field">Tecnologia da Informação</div>
-          <div class="front-field"><span>Universidade do Estado de São Paulo</span></div>
+        <div class="landscape-info">
+          <div class="landscape-name">Vitória Batista de Castro</div>
+          <div class="landscape-field"><strong>CPF/CIN:</strong> 999.999.999-99</div>
+          <div class="landscape-field"><strong>Data nasc.:</strong> 01/11/2003</div>
+          <div class="landscape-field">Tecnologia da Informação</div>
+          <div class="landscape-field">Universidade do Estado de São Paulo</div>
         </div>
 
-        <div class="front-qr-area">
-          <div class="front-qr-box" id="qr-front-btn" title="Toque para ver detalhes">
-            <div id="qr-front"></div>
+        <div class="landscape-qr-col">
+          <div class="landscape-qr-box" id="qr-landscape-btn">
+            <div id="qr-landscape"></div>
           </div>
-          <div class="cod-label">Cod. uso / CIE</div>
-          <div class="qr-hint">78G-AM4F6</div>
+          <div class="landscape-cod-label">Cod. uso / CIE</div>
+          <div class="landscape-cod">78G-AM4F6</div>
         </div>
       </div>
 
-      <div class="year-mark">2026</div>
+      <div class="year-watermark">2026</div>
+      <div class="lnd-acc lnd-acc-1"></div>
+      <div class="lnd-acc lnd-acc-2"></div>
     </div>
   </div>
 
-  <!-- ══ QR DETAIL VIEW ══ -->
-  <div id="view-qr" class="view">
-    <div class="card-qr">
+  <!-- ══ PORTRAIT QR VIEW ══ -->
+  <div id="view-portrait" class="view">
+    <div class="card-portrait">
 
-      <div class="qr-header">
+      <!-- metadata strip -->
+      <div class="meta-strip">Emitido em 2026-04-25T14:07:21 - 01630265055 - QQSIKB &nbsp;|&nbsp; Emitido em 2026-04-25T14:07:21 - 01630265055 - QQSIKB &nbsp;|&nbsp; Emitido em 2026-04-25T14:07:21 - 01630265055 - QQSIKB</div>
+
+      <!-- header -->
+      <div class="portrait-header">
         <div class="dne-logo">
-          <span class="dne-text">dne</span>
-          <span class="dne-sub">Documento<br>Nacional<br>de Estudante</span>
+          <span class="dne-text" style="font-size:28px">dne</span>
+          <span class="dne-subtitle" style="font-size:8px">Documento<br>Nacional<br>do Estudante</span>
         </div>
-        <div class="partner-logos">
-          <div class="globe-icon">🌐</div>
-          <div class="aipg-badge">
-            <span class="ai">AI</span><span class="plus">+</span><span class="pg">PG</span>
-          </div>
+        <div class="une-logo">
+          <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="30" cy="30" r="29" fill="#1565c0"/>
+            <path d="M24,10 L32,9 L38,13 L42,18 L44,24 L42,30 L38,36 L36,42 L30,48 L24,50 L18,46 L14,40 L13,33 L15,26 L18,19 Z" fill="none" stroke="white" stroke-width="1.5" opacity="0.9"/>
+            <path d="M22,20 L30,18 L36,22 L38,28 L35,34 L29,38 L23,36 L18,30 L19,24 Z" fill="white" opacity="0.15"/>
+            <text x="30" y="57" font-family="Arial,sans-serif" font-weight="900" font-size="11" fill="white" text-anchor="middle" letter-spacing="1">UNE</text>
+          </svg>
         </div>
       </div>
 
-      <div class="unlock-banner">
-        <span class="icon">🎉</span>
-        <p>Uhul! Chegou!<br>Desbloqueou seu DNE físico e aproveite.</p>
-        <span class="lock">🔓</span>
-      </div>
+      <!-- photo + qr -->
+      <div class="portrait-media">
+        <div class="acc acc-tl"></div>
+        <div class="acc acc-bl"></div>
+        <div class="acc acc-tr"></div>
+        <div class="acc acc-br"></div>
 
-      <div class="qr-media">
-        <div class="qr-photo" id="qr-photo-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#1a3a8f" stroke-width="1.5">
+        <div class="portrait-photo" id="pt-photo-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5">
             <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
           </svg>
-          <img id="qr-photo-img" />
+          <img id="pt-photo-img" />
         </div>
-        <div class="qr-right">
-          <div class="qr-code-box" id="qr-back-btn">
-            <div id="qr-back"></div>
+
+        <div class="portrait-qr-col">
+          <div class="portrait-qr-box" id="qr-portrait-btn">
+            <div id="qr-portrait"></div>
           </div>
-          <div class="qr-number">098765432</div>
+          <div class="cie-label">N° da CIE</div>
+          <div class="cie-code">QQSIKB</div>
         </div>
+
+        <!-- validity stamp -->
+        <div class="validity-stamp">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="50" rx="46" ry="46" fill="none" stroke="#c0392b" stroke-width="3" stroke-dasharray="4 2" opacity="0.85"/>
+            <ellipse cx="50" cy="50" rx="38" ry="38" fill="none" stroke="#c0392b" stroke-width="1.5" opacity="0.5"/>
+            <text x="50" y="35" font-family="Arial,sans-serif" font-weight="700" font-size="10" fill="#c0392b" text-anchor="middle" opacity="0.9">Validade</text>
+            <text x="50" y="52" font-family="Arial,sans-serif" font-weight="900" font-size="12" fill="#c0392b" text-anchor="middle">31/03/2027</text>
+            <text x="50" y="68" font-family="Arial,sans-serif" font-weight="700" font-size="9" fill="#c0392b" text-anchor="middle" opacity="0.8">DNE</text>
+          </svg>
+        </div>
+
+        <!-- watermark -->
+        <div class="watermark-dne"><span>DNE NACIONAL</span></div>
       </div>
 
-      <div class="qr-details">
-        <div class="qr-name">Vitória Batista De Castro</div>
-        <div class="detail-row"><span class="dlabel">Ins. Ensino:&nbsp;</span><span class="dvalue">USP</span></div>
-        <div class="detail-row"><span class="dlabel">Curso:&nbsp;</span><span class="dvalue">Tecnologia da informação</span></div>
-        <div class="detail-row"><span class="dlabel">Nível de ensino:&nbsp;</span><span class="dvalue">Graduação</span></div>
-        <div class="detail-row"><span class="dlabel">RG:&nbsp;</span><span class="dvalue">33.333.333-33</span></div>
-        <div class="detail-row"><span class="dlabel">Data de Nasc.:&nbsp;</span><span class="dvalue">01/11/2003</span></div>
-        <div class="detail-row"><span class="dlabel">Validade:&nbsp;</span><span class="dvalue">Mar/2027</span></div>
-        <button class="back-btn" id="back-btn">← Voltar</button>
+      <!-- details -->
+      <div class="portrait-details">
+        <div class="portrait-name">Anna Carolina Hermes</div>
+        <div class="detail-row"><span class="lbl">Ins. Ensino:&nbsp;</span><span class="val">Faculdade De Tecnologia Senac Do Rio Grande</span></div>
+        <div class="detail-row"><span class="lbl">Curso:&nbsp;</span><span class="val">Analise E Desenvolvimento De Sistemas</span></div>
+        <div class="detail-row"><span class="lbl">CPF:&nbsp;</span><span class="val">01630265055</span></div>
+        <div class="detail-row"><span class="lbl">Data de Nasc.:&nbsp;</span><span class="val">25/07/1986</span></div>
+        <div class="detail-row"><span class="lbl">Validade:&nbsp;</span><span class="val">31/03/2027</span></div>
       </div>
 
+      <a class="portrait-link" href="#">Clique aqui para validar seu Documento Nacional do Estudante</a>
+      <div class="portrait-copyright">Todos os direitos reservados / Documento Nacional do Estudante 2026</div>
+      <div class="portrait-id">ID: QQSIKB-1777136841555</div>
+
+      <!-- bottom wave -->
+      <div class="bottom-wave">
+        <svg viewBox="0 0 400 70" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+          <path d="M0,70 L0,30 Q100,0 200,35 Q300,70 400,30 L400,70 Z" fill="#a04080"/>
+          <path d="M0,70 L0,45 Q100,20 200,50 Q300,70 400,45 L400,70 Z" fill="#c06090" opacity="0.6"/>
+        </svg>
+      </div>
+
+      <div class="meta-strip-bottom">Emitido em 2026-04-25T14:07:21 - 01630265055 - QQSIKB &nbsp;|&nbsp; Emitido em 2026-04-25T14:07:21 - 01630265055 - QQSIKB &nbsp;|&nbsp; Emitido em 2026-04-25T14:07:21 - 01630265055</div>
+
+      <button class="back-btn" id="back-btn">← Voltar</button>
     </div>
   </div>
 
@@ -477,16 +578,15 @@
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 
-    const QR_DATA = 'DNE:999.999.999-99:Vitória Batista de Castro';
+    const QR_DATA = 'DNE:999.999.999-99:Vitória Batista de Castro:QQSIKB';
 
-    new QRCode(document.getElementById('qr-front'), {
+    new QRCode(document.getElementById('qr-landscape'), {
       text: QR_DATA, width: 200, height: 200,
-      colorDark: '#0d1f5c', colorLight: '#ffffff',
+      colorDark: '#0d2461', colorLight: '#ffffff',
     });
-
-    new QRCode(document.getElementById('qr-back'), {
-      text: QR_DATA, width: 300, height: 300,
-      colorDark: '#000', colorLight: '#ffffff',
+    new QRCode(document.getElementById('qr-portrait'), {
+      text: QR_DATA, width: 280, height: 280,
+      colorDark: '#000000', colorLight: '#ffffff',
     });
 
     function showView(id) {
@@ -494,9 +594,9 @@
       document.getElementById(id).classList.add('active');
     }
 
-    document.getElementById('qr-front-btn').addEventListener('click', () => showView('view-qr'));
-    document.getElementById('qr-back-btn').addEventListener('click', () => showView('view-front'));
-    document.getElementById('back-btn').addEventListener('click', () => showView('view-front'));
+    document.getElementById('qr-landscape-btn').addEventListener('click', () => showView('view-portrait'));
+    document.getElementById('qr-portrait-btn').addEventListener('click', () => showView('view-landscape'));
+    document.getElementById('back-btn').addEventListener('click', () => showView('view-landscape'));
   </script>
 </body>
 </html>
